@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reverb
+  namespace: foodorder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reverb
+  template:
+    metadata:
+      labels:
+        app: reverb
+    spec:
+      containers:
+        - name: reverb
+          image: foodorder:k8s
+          imagePullPolicy: Never
+          command: ["php", "artisan", "reverb:start", "--host=0.0.0.0"]
+          ports:
+            - containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: foodorder-config
+            - secretRef:
+                name: foodorder-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reverb
+  namespace: foodorder
+spec:
+  type: NodePort
+  selector:
+    app: reverb
+  ports:
+    - port: 8081
+      targetPort: 8081
+      nodePort: 30081
